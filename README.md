@@ -1,21 +1,22 @@
-# FoodBridge — local hackathon demo
+# FoodBridge
+A responsive surplus-food pickup app for Jammu. React, Vite, Tailwind, Lucide and Supabase. The attached reference supplied the kitchen photograph, logo and food thumbnail.
 
-A dependency-free HTML/CSS/JavaScript prototype. Not the final React/Vite/Tailwind/Supabase implementation. All users and records are fictional. Do not use for real donations or personal data.
+## Run locally
+Use Node 22+. Run `npm ci`, then `npm run dev`. Open the printed localhost URL. Use `npm test` for lifecycle checks and `npm run build` for production assets.
 
-## Run on Windows, macOS or Linux
-1. Unzip the project. Open a terminal in the `foodbridge` directory.
-2. Install Node.js if it is not already available. Run `npm start` (no npm install is necessary).
-3. Open `http://localhost:5173` in a current Chrome or Edge browser. Use the same browser profile, not incognito or another phone. Open three separate tabs at this address.
-4. Select Demo accounts, then Hostel A Kitchen (donor), Community Kitchen (NGO), and Demo Administrator in separate tabs. Use the navigation to access each dashboard. Demo login is not real authentication.
-5. Donor: New donation → Veg pulao, 30 servings, future pickup/deadline, address and meeting point, handling details and allergens → Publish.
-6. Collector: Find donations → View details → Accept pickup → confirm. Donor should see the collector without refresh. Record collection as 28 servings and mark distributed. The receipt remains accessible from each dashboard.
-7. Report a concern in donation details, and review in the admin tab. The initial seed includes 32 already collected servings, so total impact rises from 32 to 60; this particular donation counts 28. Reset Demo Data restores seeds and relative times.
+## Hackathon demonstration
+Open the preview in two tabs of the same browser profile. In each tab choose **Try local demo** when the live workspace is selected. Use **Sign in** to enter Hostel A Kitchen on one tab and Community Kitchen on the other. Publish 30 servings of veg pulao with a future deadline and a pickup start of now. From Find pickups, claim it. Record 28 collected and mark distributed. The donor sees updates and both roles can reopen the receipt from My handoffs. The administrator reviews safety reports. Reset Demo Data restores fictional records only. Demo identities are isolated per tab; records are shared only within one browser origin.
 
-## Verification
-`npm test` runs pure lifecycle tests for positive/chronological validation, rejection of unverified collector, duplicate claim, release, idempotent collection, distribution impact and expired listing. `npm run build` produces `public/`. Browser acceptance test was attempted but navigation was blocked by the hosted environment; it remains to be performed on your laptop. The demo uses browser Web Locks to serialize mutations, localStorage to share records, and sessionStorage for identity. Not a secure backend; users can modify local data. Separate devices are not synchronized.
+## Live Supabase setup
+Create a Supabase project and run the dated SQL files under supabase/migrations in order, or link the Supabase CLI project and run `supabase db push`. Migrations create RLS-protected tables, restricted RPCs, organization verification, a private food-photos bucket with one-megabyte upload limit, and aggregate public statistics. Each organization has one member in this MVP. Pickup locations and receipts require an authorized session. Food handling and distribution are donor/NGO-reported.
 
-## Deploy / backend status
-Vercel static preview configuration is included but no deployment has been verified. Import this folder into a NEW authorized GitHub repository, then import into a Vercel project and deploy preview. The demo mode works without credentials. No production backend is implemented. `.env.example` reserves variable names only. Do not use privileged keys in frontend code. Supabase project was inactive; no database migrations, authentication, storage policies or production admin provisioning were applied. The GitHub connection returned no repositories. Additional Vercel team authorization is needed.
+Copy .env.example to .env.local. Assign VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY from the project, and optionally VITE_CONTACT_EMAIL. Restart Vite. Set the same browser-safe variables in Vercel Preview and rebuild. Set allowed redirect URLs in Supabase Auth for your local URL and intended preview. Email/password registration requires email confirmation when enabled.
 
-## Known gaps
-Real authentication, database-backed RLS and atomic RPC, two-device sessions, real map/nearest sorting, campus photography, complete admin moderation/audit trails, signup, and comprehensive accessibility/UI acceptance testing remain incomplete. The local board uses a clearly labeled schematic and real address links; expiry is evaluated with the client clock. The local admin is a fictional demo role. No real-world food-safety certification is implied.
+To use two phones, open the live workspace on both. Register a donor and a collector with separate emails. A trusted project owner provisions the first administrator after they register by executing the following in the Supabase SQL editor with their actual Auth user UUID:
+```sql
+update public.fb_profiles set role='admin' where id='<trusted-admin-auth-uuid>'::uuid;
+```
+Sign in as that administrator to approve the NGO. The collector can now claim a donor listing. Permissions are checked in the database. Use demo accounts only in the local demo. Keep service keys out of Vite.
+
+## Deployment
+Import this repository into Vercel using the Vite preset, npm run build and dist. Use preview deployments for judging. Automatic GitHub deployments require Vercel's GitHub login connection and repository installation.
